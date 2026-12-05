@@ -24,7 +24,16 @@ export const STORE = {
     X: '',
   },
 
+  // Shown in the footer
   payments: ['Cash on Delivery', 'GCash', 'Maya', 'Bank Transfer'],
+
+  // Used at checkout. The id must stay: cod, gcash, maya, bank
+  paymentOptions: [
+    { id: 'cod', label: 'Cash on Delivery', note: 'Pay in cash when your order arrives.' },
+    { id: 'gcash', label: 'GCash', note: 'Send payment to GCash 09XX XXX XXXX (Account Name), then reply with the screenshot.' },
+    { id: 'maya', label: 'Maya', note: 'Send payment to Maya 09XX XXX XXXX (Account Name), then reply with the screenshot.' },
+    { id: 'bank', label: 'Bank Transfer', note: 'Bank details will be sent to you after you place the order.' },
+  ],
 }
 
 export const formatPrice = (n) =>
