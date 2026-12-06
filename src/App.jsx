@@ -40,6 +40,9 @@ export default function App() {
       isActive ? 'bg-amber-400 text-black font-semibold' : 'bg-neutral-800 hover:bg-neutral-700'
     }`
 
+  const scrollToProducts = () =>
+    document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
+
   return (
     <div className="min-h-screen flex flex-col bg-neutral-950 text-white">
       <header className="sticky top-0 z-40 bg-neutral-950/90 backdrop-blur border-b border-neutral-800">
@@ -72,10 +75,16 @@ export default function App() {
         <div className="rounded-3xl bg-gradient-to-r from-amber-400 to-orange-500 text-black p-8 md:p-12">
           <h2 className="text-3xl md:text-5xl font-extrabold">{STORE.tagline}</h2>
           <p className="mt-2 md:text-lg">{STORE.subtitle}</p>
+          <button
+            onClick={scrollToProducts}
+            className="mt-5 px-6 py-3 rounded-full bg-black text-white font-semibold hover:scale-105 transition"
+          >
+            Shop now
+          </button>
         </div>
       </section>
 
-      <main className="max-w-6xl w-full mx-auto px-4 pb-16 flex-1">
+      <main id="products" className="max-w-6xl w-full mx-auto px-4 pb-16 flex-1 scroll-mt-20">
         <div className="flex gap-3 mb-6 overflow-x-auto pb-2">
           <button onClick={() => setActive(null)} className={chip(!active)}>
             All

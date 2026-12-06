@@ -36,9 +36,12 @@ export const STORE = {
   ],
 }
 
-export const formatPrice = (n) =>
-  new Intl.NumberFormat(STORE.locale, {
+export const formatPrice = (n) => {
+  const num = Number(n)
+  return new Intl.NumberFormat(STORE.locale, {
     style: 'currency',
     currency: STORE.currency,
+    minimumFractionDigits: Number.isInteger(num) ? 0 : 2,
     maximumFractionDigits: 2,
-  }).format(Number(n))
+  }).format(num)
+}
