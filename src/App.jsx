@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { useCart } from './CartContext'
-import { STORE } from './config'
+import { useStoreInfo } from './storeInfo'
 import ProductCard from './components/ProductCard'
 import CartDrawer from './components/CartDrawer'
 import Footer from './components/Footer'
 
 export default function App() {
+  const info = useStoreInfo()
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
   const [active, setActive] = useState(null)
@@ -14,6 +15,10 @@ export default function App() {
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)
   const { count, setOpen } = useCart()
+
+  useEffect(() => {
+    document.title = `${info.name} | Online Store`
+  }, [info.name])
 
   useEffect(() => {
     Promise.all([
@@ -48,7 +53,7 @@ export default function App() {
       <header className="sticky top-0 z-40 bg-neutral-950/90 backdrop-blur border-b border-neutral-800">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <h1 className="text-3xl font-brand font-bold tracking-tight">
-            {STORE.name} <span aria-hidden="true">{STORE.emoji}</span>
+            {info.name} <span aria-hidden="true">{info.emoji}</span>
           </h1>
           <input
             value={search}
@@ -73,8 +78,8 @@ export default function App() {
 
       <section className="max-w-6xl w-full mx-auto px-4 pt-8 pb-6">
         <div className="rounded-3xl bg-gradient-to-r from-amber-400 to-orange-500 text-black p-8 md:p-12">
-          <h2 className="text-3xl md:text-5xl font-extrabold">{STORE.tagline}</h2>
-          <p className="mt-2 md:text-lg">{STORE.subtitle}</p>
+          <h2 className="text-3xl md:text-5xl font-extrabold">{info.tagline}</h2>
+          <p className="mt-2 md:text-lg">{info.subtitle}</p>
           <button
             onClick={scrollToProducts}
             className="mt-5 px-6 py-3 rounded-full bg-black text-white font-semibold hover:scale-105 transition"

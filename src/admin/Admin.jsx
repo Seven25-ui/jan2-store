@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
-import { STORE } from '../config'
+import { useStoreInfo } from '../storeInfo'
 import OrdersManager from './OrdersManager'
 import ProductsManager from './ProductsManager'
 import CategoriesManager from './CategoriesManager'
+import SettingsManager from './SettingsManager'
 
 const tabs = [
   ['orders', 'Orders'],
   ['products', 'Products'],
   ['categories', 'Categories'],
+  ['settings', 'Settings'],
 ]
 
 function beep() {
@@ -32,6 +34,7 @@ function beep() {
 }
 
 export default function Admin() {
+  const info = useStoreInfo()
   const [session, setSession] = useState(undefined)
   const [tab, setTab] = useState('orders')
   const [email, setEmail] = useState('')
@@ -77,10 +80,14 @@ export default function Admin() {
     }
   }, [session])
 
-  // Show the pending count in the browser tab title
+  // Pending count in the tab title; the normal title comes back when leaving admin
   useEffect(() => {
-    document.title = pending > 0 ? `(${pending}) ${STORE.name} Admin` : `${STORE.name} Admin`
-  }, [pending])
+    const previous = document.title
+    document.title = pending > 0 ? `(${pending}) ${info.name} Admin` : `${info.name} Admin`
+    return () => {
+      document.title = previous
+    }
+  }, [pending, info.name])
 
   const login = async (e) => {
     e.preventDefault()
@@ -97,7 +104,7 @@ export default function Admin() {
     return (
       <div className="min-h-screen bg-neutral-950 text-white flex items-center justify-center p-4">
         <form onSubmit={login} className="w-full max-w-sm bg-neutral-900 rounded-2xl p-6 space-y-4">
-          <h1 className="text-2xl font-brand font-bold">{STORE.name} Admin</h1>
+          <h1 className="text-2xl font-brand font-bold">{info.name} Admin</h1>
           <input
             type="email"
             value={email}
@@ -128,7 +135,7 @@ export default function Admin() {
     <div className="min-h-screen bg-neutral-950 text-white">
       <header className="border-b border-neutral-800">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-          <h1 className="text-xl font-brand font-bold">{STORE.name} Admin</h1>
+          <h1 className="text-xl font-brand font-bold">{info.name} Admin</h1>
           <div className="flex items-center gap-3 text-sm">
             <a href="#" className="text-neutral-400 hover:text-white">
               View store
@@ -144,12 +151,12 @@ export default function Admin() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-6">
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
           {tabs.map(([id, label]) => (
             <button
               key={id}
               onClick={() => setTab(id)}
-              className={`px-4 py-2 rounded-full flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-full flex items-center gap-2 whitespace-nowrap ${
                 tab === id ? 'bg-amber-400 text-black font-semibold' : 'bg-neutral-800 hover:bg-neutral-700'
               }`}
             >
@@ -165,6 +172,7 @@ export default function Admin() {
         {tab === 'orders' && <OrdersManager refreshKey={tick} />}
         {tab === 'products' && <ProductsManager />}
         {tab === 'categories' && <CategoriesManager />}
+        {tab === 'settings' && <SettingsManager />}
       </main>
     </div>
   )

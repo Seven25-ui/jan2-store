@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { supabase } from '../supabase'
 import { useCart } from '../CartContext'
-import { STORE, formatPrice } from '../config'
+import { formatPrice } from '../config'
+import { useStoreInfo, activePaymentOptions } from '../storeInfo'
 
 const field =
   'w-full px-3 py-2 rounded-lg bg-neutral-800 outline-none focus:ring-2 focus:ring-amber-400'
@@ -12,18 +13,21 @@ const empty = {
   email: '',
   address: '',
   notes: '',
-  payment: STORE.paymentOptions[0].id,
+  payment: '',
 }
 
 export default function CheckoutModal({ onClose }) {
   const { items, total, clear, setOpen } = useCart()
+  const info = useStoreInfo()
+  const options = activePaymentOptions(info)
   const [form, setForm] = useState(empty)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(null)
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
-  const option = STORE.paymentOptions.find((o) => o.id === form.payment)
+  const payment = options.some((o) => o.id === form.payment) ? form.payment : options[0].id
+  const option = options.find((o) => o.id === payment)
 
   const submit = async (e) => {
     e.preventDefault()
@@ -35,7 +39,7 @@ export default function CheckoutModal({ onClose }) {
       p_email: form.email,
       p_address: form.address,
       p_notes: form.notes,
-      p_payment: form.payment,
+      p_payment: payment,
       p_items: items.map((i) => ({ id: i.id, qty: i.qty })),
     })
     setBusy(false)
@@ -86,8 +90,8 @@ export default function CheckoutModal({ onClose }) {
 
             <div>
               <label className="text-sm text-neutral-400">Payment method</label>
-              <select className={`${field} mt-1`} value={form.payment} onChange={set('payment')}>
-                {STORE.paymentOptions.map((o) => (
+              <select className={`${field} mt-1`} value={payment} onChange={set('payment')}>
+                {options.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.label}
                   </option>
