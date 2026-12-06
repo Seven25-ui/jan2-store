@@ -3,6 +3,7 @@ import { supabase } from '../supabase'
 import { formatPrice } from '../config'
 
 const STATUSES = ['pending', 'paid', 'shipped', 'completed', 'cancelled']
+const DELETABLE = ['completed', 'cancelled']
 const badge = {
   pending: 'bg-amber-500/20 text-amber-300',
   paid: 'bg-sky-500/20 text-sky-300',
@@ -36,7 +37,34 @@ export default function OrdersManager({ refreshKey = 0 }) {
     else load()
   }
 
+  // select('id') tells us how many rows were really deleted (RLS can block silently)
+  const removeOrder = async (o) => {
+    if (!window.confirm(`Delete order ${o.order_code}? This cannot be undone.`)) return
+    setMsg('')
+    const { data, error } = await supabase.from('store_orders').delete().eq('id', o.id).select('id')
+    if (error) return setMsg(error.message)
+    if (!data?.length) return setMsg('Nothing was deleted. Run the delete SQL in Supabase first.')
+    setMsg(`Order ${o.order_code} deleted.`)
+    load()
+  }
+
+  const clearCancelled = async () => {
+    const n = orders.filter((o) => o.status === 'cancelled').length
+    if (!window.confirm(`Delete all ${n} cancelled orders? This cannot be undone.`)) return
+    setMsg('')
+    const { data, error } = await supabase
+      .from('store_orders')
+      .delete()
+      .eq('status', 'cancelled')
+      .select('id')
+    if (error) return setMsg(error.message)
+    if (!data?.length) return setMsg('Nothing was deleted. Run the delete SQL in Supabase first.')
+    setMsg(`${data.length} cancelled orders deleted.`)
+    load()
+  }
+
   const shown = orders.filter((o) => filter === 'all' || o.status === filter)
+  const cancelledCount = orders.filter((o) => o.status === 'cancelled').length
 
   return (
     <div className="space-y-4">
@@ -52,9 +80,19 @@ export default function OrdersManager({ refreshKey = 0 }) {
             {s}
           </button>
         ))}
-        <button onClick={load} className="ml-auto px-3 py-1 rounded-full bg-neutral-800 text-sm">
-          Refresh
-        </button>
+        <div className="ml-auto flex items-center gap-2">
+          {filter === 'cancelled' && cancelledCount > 0 && (
+            <button
+              onClick={clearCancelled}
+              className="px-3 py-1 rounded-full bg-red-500/20 text-red-300 text-sm"
+            >
+              Delete all cancelled
+            </button>
+          )}
+          <button onClick={load} className="px-3 py-1 rounded-full bg-neutral-800 text-sm">
+            Refresh
+          </button>
+        </div>
       </div>
 
       {msg && <p className="text-sm text-amber-300">{msg}</p>}
@@ -84,6 +122,14 @@ export default function OrdersManager({ refreshKey = 0 }) {
                   </option>
                 ))}
               </select>
+              {DELETABLE.includes(o.status) && (
+                <button
+                  onClick={() => removeOrder(o)}
+                  className="px-3 py-1 rounded-lg bg-red-500/20 text-red-300 text-sm"
+                >
+                  Delete
+                </button>
+              )}
             </div>
           </div>
 
